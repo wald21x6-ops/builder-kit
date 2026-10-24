@@ -64,8 +64,8 @@ writeFileSync(join(plain, 'package.json'), '{}');
 t('start: ...and mentions build when it looks like a project', ctx(run('session-start.mjs', { cwd: plain })), /use the build skill/);
 
 // ── ask-check ──
-const box = (label, description = 'x', extra = {}) => ({ tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: 'Where should it live?', header: 'Hosting',
-  options: [{ label, description }, { label: 'Not sure', description: 'y' }], ...extra }] } });
+const box = (label, description = 'You can change this later if needed', extra = {}) => ({ tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: 'Where should it live?', header: 'Hosting',
+  options: [{ label, description }, { label: 'Not sure', description: 'I will pick the safest option for you' }], ...extra }] } });
 t('ask: jargon is sent back', decision(run('ask-check.mjs', box('Deploy via the Vercel CLI (Recommended)'))), 'deny');
 t('ask: same box second time goes through', decision(run('ask-check.mjs', box('Deploy via the Vercel CLI (Recommended)'))), 'context');
 t('ask: plain words pass', decision(run('ask-check.mjs', box('Put it online for free (Recommended)'))), 'context');
@@ -75,7 +75,9 @@ t('ask: "slice 2" caught', decision(run('ask-check.mjs', box('Start slice 2 now 
 t('ask: "templates" caught', decision(run('ask-check.mjs', box('Use one of the templates (Recommended)'))), 'deny');
 t('ask: option with no explanation caught', decision(run('ask-check.mjs', box('Keep it simple (Recommended)', ''))), 'deny');
 t('ask: missing (Recommended) caught', decision(run('ask-check.mjs', box('Keep it simple and fast'))), 'deny');
-t('ask: multi-select needs no recommendation', decision(run('ask-check.mjs', box('Websites', 'pages people visit', { multiSelect: true }))), 'context');
+t('ask: multi-select needs no recommendation', decision(run('ask-check.mjs', box('Websites', 'Pages people visit to learn about you', { multiSelect: true }))), 'context');
+t('ask: description repeating the label caught', decision(run('ask-check.mjs', box('Keep it simple (Recommended)', 'Keep it simple'))), 'deny');
+t('ask: "slice" as a word caught', decision(run('ask-check.mjs', box('Build the next slice (Recommended)'))), 'deny');
 
 // ── command-guard: spend ──
 const bash = (command, cwd = proj) => ({ tool_name: 'Bash', tool_input: { command }, cwd });
@@ -133,15 +135,21 @@ const say = (text, tools = []) => {
   return { hook_event_name: 'Stop', transcript_path: transcript, stop_hook_active: false };
 };
 const EDIT = ['Edit', { file_path: f }];
-const SHOT = ['Bash', { command: 'node tools/shot.mjs --url https://x.vercel.app --size 390x844' }];
+const SHOT = ['Bash', { command: 'node tools/shot.mjs --url https://x.vercel.app --size 390x844 --out s.png' }];
+const READPNG = ['Read', { file_path: 'C:/t/s.png' }];
 const PROOF = '\n👀 Looked at: phone 390 and laptop 1366, live URL\n🚫 Not checked: nothing';
 const dc = (...a) => decision(run('done-check.mjs', say(...a)));
 t('done: edited + "done" with no check is sent back', dc('Done, the button is blue now.', [EDIT]), 'block');
 t('done: mentioning "screenshot" is not a check', dc('Done. See the screenshot folder. Looked at: it. Not checked: none', [EDIT]), 'block');
 t('done: a URL alone is not a check', dc('All done, see https://example.com', [EDIT]), 'block');
-t('done: ran shot.mjs + full proof block passes', dc('Done.' + PROOF, [EDIT, SHOT]), 'pass');
-t('done: opened a screenshot image + proof block passes', dc('Fixed.' + PROOF, [EDIT, ['Read', { file_path: 'C:/t/shot.png' }]]), 'pass');
-t('done: check ran but proof lines missing is sent back', dc('Done, looks great.', [EDIT, SHOT]), 'block');
+t('done: screenshot taken AND opened + proof block passes', dc('Done.' + PROOF, [EDIT, SHOT, READPNG]), 'pass');
+t('done: screenshot taken but never opened is sent back', dc('Done.' + PROOF, [EDIT, SHOT]), 'block');
+t('done: page-check run + proof block passes', dc('Done.' + PROOF, [EDIT, ['Bash', { command: 'node tools/shot.mjs --url http://localhost:4321 --eval "$(cat tools/page-check.js)"' }]]), 'pass');
+t('done: curl to a random site is not a check', dc('Done.' + PROOF, [EDIT, ['Bash', { command: 'curl -s https://google.com' }]]), 'block');
+t('done: curl to localhost is a check', dc('Done.' + PROOF, [EDIT, ['Bash', { command: 'curl -sI http://localhost:3000/api/health' }]]), 'pass');
+t('done: a change made with sed counts as a change', dc('Fixed the title.', [['Bash', { command: "sed -i 's/Old/New/' index.html" }]]), 'block');
+t('done: opening an old image without taking a screenshot is not enough', dc('Fixed.' + PROOF, [EDIT, READPNG]), 'block');
+t('done: check ran but proof lines missing is sent back', dc('Done, looks great.', [EDIT, SHOT, READPNG]), 'block');
 t('done: "not done yet" is not a claim', dc('The About section is not done yet; working on it next.', [EDIT]), 'pass');
 t('done: "I haven\'t fixed the header yet" is not a claim', dc('I haven\'t fixed the header yet.', [EDIT]), 'pass');
 t('done: status answer without edits passes', dc('The site is live at the old address; nothing changed today.'), 'pass');
@@ -149,6 +157,16 @@ t('done: ending on a question passes', dc('Fixed the copy. Want me to deploy it?
 t('done: deploy via Bash counts as a change', dc('Deployed, it\'s live now.', [['Bash', { command: 'vercel --prod' }]]), 'block');
 t('done: never loops', decision(run('done-check.mjs', { ...say('Done.', [EDIT]), stop_hook_active: true })), 'pass');
 t('done: outside a kit project stays quiet', decision(run('done-check.mjs', { ...say('Done.', [EDIT]), cwd: plain })), 'pass');
+
+// ── prompt-check ──
+t('prompt: first message of a session is quiet', decision(run('prompt-check.mjs', { session_id: 'fresh-1', hook_event_name: 'UserPromptSubmit' })), 'pass');
+spawnSync('git', ['init', '-q'], { cwd: proj }); spawnSync('git', ['add', '-A'], { cwd: proj });
+spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base'], { cwd: proj });
+writeFileSync(join(proj, '.builder', '..', 'sentinel.txt'), 'x');
+run('done-check.mjs', say('Here are the options.'));           // marks the end of the turn
+const later = new Date(Date.now() + 5000);
+writeFileSync(join(proj, 'build.mjs'), 'console.log("changed by another tool")'); utimesSync(join(proj, 'build.mjs'), later, later);
+t('prompt: file changed by someone else since last turn is reported', ctx(run('prompt-check.mjs', { hook_event_name: 'UserPromptSubmit' })), /build.mjs/);
 
 for (const d of [cfg, proj, plain]) rmSync(d, { recursive: true, force: true });
 console.log(failed ? `\n${failed} of ${n} FAILED` : `\nall ${n} hook tests passed`);

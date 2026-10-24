@@ -27,3 +27,4 @@ Revision rounds produced the most avoidable corrections in the data. Claude appl
 - Check at the user's own screen size and a phone, on the **live** URL with a cache-busting link (`?v=<time>`). In the
   data the user saw an old cached version and thought the change hadn't been made.
 - Tick each row of the change table against the screenshot in the report.
+- Add one line to the proof block: `Changed files: <git diff --stat summary>`. Anything outside the listed areas is reverted or explained.

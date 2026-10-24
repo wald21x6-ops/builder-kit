@@ -34,6 +34,8 @@ YOUR HANDS  <steps only they can do, or "none">
 ## Rules
 - **YOUR HANDS is never empty for login, payment, domain, email or phone jobs.** List every step up front. Steps
   discovered halfway cost hours: one sign-up took 9 hours because the user was pointed at a hidden screen.
+- **Mark any step likely to hit a "prove you're human" check** (sign-ups, some data sites, phone verification) as a
+  YOUR HANDS step. Claude doesn't solve those, and discovering one mid-build stalls everything.
 - **FIRST WIN is visible.** If you reorder the user's request (for example, putting Google login at stage 4), say why
   and what they'll see first. "That's a weird plan" came from a reorder with no visible first step.
 - **CHECK THIS appears only when there's a real conflict.** Don't invent one.

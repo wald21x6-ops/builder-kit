@@ -48,6 +48,8 @@ The fix is planning the user's steps up front and walking them through each one 
 | Google Sheets as a lead inbox via Apps Script | `apps-script.md` |
 | Payments (Stripe or PayPal: test mode first, then live) | `payments.md` |
 | Sending email (Resend, SMTP, domain records) | `email-sending.md` |
+| AI phone agent: ElevenLabs agents + a Telnyx or Twilio number | `elevenlabs-telnyx.md` |
+| WhatsApp Business for an agent (WhatsApp Cloud API) | `meta-whatsapp.md` |
 
 ## Prove it
 For every kind of user (new, returning, already signed in as owner, wrong account), sign in on the **live** domain. Check

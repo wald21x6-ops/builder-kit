@@ -12,7 +12,8 @@ const JARGON = ['API', 'OAuth', 'DNS', 'env var', 'environment variable', 'repo'
   'server-side', 'client-side', 'RLS', 'row level security', 'JWT', 'cron', 'SMTP', 'MX record', 'CNAME', 'A record',
   'TTL', 'LCP', 'CLS', 'hydration', 'SPA', 'PWA', 'ORM', 'SIP', 'PSTN', 'latency', 'TTS', 'STT', 'LLM', 'worktree',
   'staging', 'build step', 'static site', 'template', 'analytics', 'magic link', 'hash', 'stack', 'slug', 'payload',
-  'serverless', 'edge function', 'bucket', 'query', 'regex', 'viewport', 'breakpoint', 'component', 'props', 'state management'];
+  'serverless', 'edge function', 'bucket', 'query', 'regex', 'viewport', 'breakpoint', 'component', 'props', 'state management',
+  'slice', 'lane', 'scaffold', 'refactor', 'linter', 'pixel', 'event tracking', 'conversion tracking', 'UTM', 'OG image', 'favicon'];
 const CODES = [/\b(task|step|gate|phase|slice|batch|stage|lane|ticket|item|option)\s*[#-]?\d+[a-z]?\b/i, /\b[A-Z]{1,3}-\d{2,4}\b/];  // "Task 1c", "D-014"
 
 const CHECKS = 'Before asking: (1) Could someone with no technical background choose from each option\'s text alone? ' +
@@ -35,8 +36,12 @@ try {
   if (code) problems.push(`an internal label the user never saw ("${code[0]}"): describe the thing instead`);
   for (const q of qs) {
     const opts = q.options || [];
-    const bare = opts.filter((o) => !String(o.description || '').trim());
-    if (bare.length) problems.push(`option(s) with no explanation: ${bare.map((o) => `"${o.label}"`).join(', ')}`);
+    const clean = (s) => String(s || '').toLowerCase().replace(/\(recommended\)|[^a-z0-9 ]/g, '').trim();
+    const bare = opts.filter((o) => {
+      const d = clean(o.description);
+      return d.split(/\s+/).filter(Boolean).length < 4 || d === clean(o.label);   // "x", or the label repeated
+    });
+    if (bare.length) problems.push(`option(s) without a real explanation (say what happens if they pick it, in a short sentence): ${bare.map((o) => `"${o.label}"`).join(', ')}`);
     const long = opts.filter((o) => String(o.label || '').split(/\s+/).length > 8);
     if (long.length) problems.push('option labels longer than 8 words (move detail into the description)');
     if (!q.multiSelect && opts.length > 1 && !opts.some((o) => /recommended/i.test(o.label || ''))) {

@@ -25,6 +25,9 @@ Compare platforms on **cost per minute** and **latency measured from recordings*
 X, YouTube build videos), and read the vendor docs for transfers, voicemail detection and WhatsApp limits. Some things
 aren't possible on some channels (for example, transferring a WhatsApp voice call). Check that before planning it.
 
+**Setup guides:** `backend-login/consoles/elevenlabs-telnyx.md` (agent, number, spend limits) and
+`backend-login/consoles/meta-whatsapp.md` (WhatsApp Business, templates, limits, calling). Follow them screen by screen.
+
 ## Plan (extra)
 - **Put the infrastructure that removes test flakiness first:** host the server in the cloud (not on a laptop), get a reliable test
   phone, and confirm the routing. In one build the cloud host was step 10 of 10 and arrived after days of flaky tests.

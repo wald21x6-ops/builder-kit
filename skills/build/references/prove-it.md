@@ -29,6 +29,8 @@ These checks exist because the user can only judge what they see.
 | **Instructions you followed** | Re-read the user's last request and tick each item against the screenshot |
 | **Changes you didn't intend** | `git diff --stat`: anything outside the asked-for area gets reverted or flagged |
 | **Every control once** | Menus, buttons, video, forms, links, via `--steps`. A phone menu that trapped users and videos that played as audio only were found by clicking, not by screenshots |
+| **It opens the way you said** | Open the deliverable exactly as you'll tell the user (the link, a double-click, a fresh terminal with their shell). Handing over a command for the wrong terminal, or a server that died silently, caused 5 corrections in one case |
+| **Short laptop screens** | Also check 1366×600 (a laptop with the browser's bars showing). Full-screen sections and fixed headers break there first |
 | **Project notes not public** | After a deploy, `curl -I <live-url>/.builder/BRIEF.md` must return 404 |
 | **Documents and videos** | Open the actual output file at the size it will be seen. A PDF goes on a phone at 390px, so render the page and read it. Check video length and that the sound plays |
 | **Claims in the words** | Every price, number, feature or "verified" statement on the page is true. A critic only sees pictures, so check the text yourself |

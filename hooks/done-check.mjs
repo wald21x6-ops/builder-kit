@@ -4,13 +4,19 @@
 // proof block's "Looked at:" and "Not checked:" lines. Otherwise it is sent back once.
 // "Said done without checking what the user would see" caused 58 corrections in the source data, despite a
 // written rule saying "verify". A string match on the word "screenshot" is not a check, so this reads the tool calls.
-import { readEvent, pass, emit, findBuilderDir, readText } from './lib.mjs';
+import { writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { readEvent, pass, emit, findBuilderDir, readText, stateDir } from './lib.mjs';
 
 const CLAIM = /\b(done|deployed|(is|now|went) live|shipped|fixed|it works|working now|all set|ready (for you|to use)|completed?|finished)\b/gi;
 const NEGATED = /\b(not|n't|never|yet to|isn't|aren't|wasn't|haven't|hasn't|once|until|when|after|before|if)\b[^.!?\n]{0,30}$/i;
 const EDIT_TOOLS = /^(Edit|Write|MultiEdit|NotebookEdit)$/;
 const DEPLOY = /\bvercel\b[^\n]*(--prod|deploy)|\bnetlify\s+deploy|\bwrangler\s+(pages\s+)?deploy|\bfirebase\s+deploy|\bgit\s+push\b|\bsupabase\s+(db\s+push|functions\s+deploy)/i;
-const CHECK_CMD = /shot\.mjs|page-check|curl\b[^\n]*https?:\/\/|wget\s+https?:|playwright|lighthouse|\bnpm\s+(run\s+)?test\b|\bpytest\b|\bnode\s+[^\n]*test|ffprobe|research\.mjs\s+get/i;
+// Writes made through the shell count as changes too (sed -i, redirects, copies, generators).
+const SHELL_WRITE = /\bsed\s+-i|\btee\b|[^2]>{1,2}\s*[\w./"'-]+\.(html|css|js|mjs|ts|tsx|jsx|json|md|py|astro|vue|svelte)\b|\b(cp|mv|copy|move)\s+\S+\s+\S+|\b(npm|npx|pnpm)\s+(create|init)\b|Set-Content|Out-File|Add-Content/i;
+const VISUAL = /shot\.mjs|page-check/i;
+const TESTS = /playwright|lighthouse|\bnpm\s+(run\s+)?test\b|\bpytest\b|\bnode\s+[^\n]*\btests?\b|ffprobe/i;
+const REQUEST = /\b(curl|wget|Invoke-WebRequest|iwr)\b[^\n]*?(https?:\/\/[^\s'"]+)/i;
 const CHECK_TOOL = /screenshot|read_page|get_page_text|preview_|navigate|javascript_tool|find$/i;
 
 function lastTurn(transcriptPath) {
@@ -47,21 +53,34 @@ function realClaim(text) {
 
 try {
   const ev = readEvent();
+  const bd = findBuilderDir(ev.cwd);
+  // Mark the end of this turn, so prompt-check can spot files changed by someone else before the next message.
+  if (bd) { try { writeFileSync(join(stateDir(dirname(bd)), `lastturn-${ev.session_id}.txt`), String(Date.now())); } catch {} }
   if (ev.stop_hook_active) pass();                         // already sent back once: never loop
-  if (!findBuilderDir(ev.cwd)) pass();
+  if (!bd) pass();
   const turn = lastTurn(ev.transcript_path);
   const text = ev.last_assistant_message || turn.text.join('\n');
   if (!text || /\?\s*$/.test(text.trim())) pass();          // ending on a question to the user
   if (!realClaim(text)) pass();
 
-  const changed = turn.tools.some((t) => EDIT_TOOLS.test(t.name) ||
-    (/^(Bash|PowerShell)$/.test(t.name) && DEPLOY.test(String(t.input.command || ''))));
+  const shell = (t) => /^(Bash|PowerShell)$/.test(t.name) ? String(t.input.command || '') : '';
+  const changed = turn.tools.some((t) => EDIT_TOOLS.test(t.name) || DEPLOY.test(shell(t)) || SHELL_WRITE.test(shell(t)));
   if (!changed) pass();                                      // a status answer, not a claim about new work
 
-  const looked = turn.tools.some((t) =>
-    (/^(Bash|PowerShell)$/.test(t.name) && CHECK_CMD.test(String(t.input.command || ''))) ||
-    (t.name === 'Read' && /\.(png|jpe?g|webp|gif)$/i.test(String(t.input.file_path || ''))) ||
-    (t.name.startsWith('mcp__') && CHECK_TOOL.test(t.name.split('__').pop())));
+  // A real check is: a screenshot that was then opened, a page check, tests, a browser tool, or a request to THIS
+  // project's own URL (localhost, a file, or a URL written in the project notes). curl to any random site isn't one.
+  const notes = (readText(join(bd, 'CURRENT.md'), 20000) || '') + (readText(join(bd, 'BRIEF.md'), 20000) || '');
+  const ownUrl = (u) => /localhost|127\.0\.0\.1|\[::1\]|\.local\b|\.test\b/i.test(u) ||
+    (() => { try { return notes.includes(new URL(u).host); } catch { return false; } })();
+  const openedImage = turn.tools.some((t) => t.name === 'Read' && /\.(png|jpe?g|webp|gif)$/i.test(String(t.input.file_path || '')));
+  const looked = turn.tools.some((t) => {
+    const c = shell(t);
+    if (VISUAL.test(c)) return openedImage || /--eval|--steps/.test(c);
+    if (TESTS.test(c)) return true;
+    const m = c.match(REQUEST);
+    if (m) return ownUrl(m[2]);
+    return t.name.startsWith('mcp__') && CHECK_TOOL.test(t.name.split('__').pop());
+  }) || (openedImage && turn.tools.some((t) => VISUAL.test(shell(t))));
   const lookedLine = /looked at:\s*\S{3,}/i.test(text);
   const notCheckedLine = /not checked:\s*\S{2,}/i.test(text);
   if (looked && lookedLine && notCheckedLine) pass();
