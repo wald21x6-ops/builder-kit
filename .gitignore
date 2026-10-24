@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+node_modules/
+.env
+.env.*
+*.png
+!docs/*.png
+.DS_Store
+Thumbs.db

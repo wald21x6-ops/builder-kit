@@ -1,0 +1,15 @@
+# Builder Kit research keys. Paste your keys after the = sign, save, and close.
+# These stay on this computer. Never paste them into a chat.
+# Leave a line empty if you don't have that account. The free local reader works without any keys.
+
+# Firecrawl (firecrawl.dev, free monthly credits): reads hard pages, crawls sites, web search
+FIRECRAWL_API_KEY=
+# More Firecrawl accounts are used in turn when one runs out (optional)
+FIRECRAWL_API_KEY_2=
+
+# Apify (apify.com, about $5 free every month): Instagram, LinkedIn, X, TikTok, Google Maps reviews, YouTube transcripts
+APIFY_TOKEN=
+APIFY_TOKEN_2=
+
+# ScrapeGraph (scrapegraphai.com, one-time free credits): last resort for very hard pages (optional)
+SGAI_API_KEY=

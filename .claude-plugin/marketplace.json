@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "builder-kit",
+  "description": "Builder Kit: a guided, self-checking way to build websites, apps, dashboards, logins and voice agents with Claude Code.",
+  "owner": { "name": "wald21x6-ops" },
+  "plugins": [
+    {
+      "name": "builder-kit",
+      "source": "./",
+      "description": "Target, research, read-back, build, prove, finish. With automatic checks.",
+      "category": "development"
+    }
+  ]
+}

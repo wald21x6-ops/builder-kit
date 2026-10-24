@@ -1,0 +1,11 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "builder-kit",
+  "version": "1.0.0",
+  "description": "Build websites, apps, dashboards, logins and AI voice agents with Claude the way experienced builders do: fix the target, research what works now, read the plan back, build, prove it on the real thing, and finish to first real use. Automatic checks stop the usual failures (claiming done without looking, unguarded paid spend, two sessions in one folder, unclear questions).",
+  "author": { "name": "wald21x6-ops" },
+  "homepage": "https://github.com/wald21x6-ops/builder-kit",
+  "repository": "https://github.com/wald21x6-ops/builder-kit",
+  "license": "MIT",
+  "keywords": ["website", "app", "dashboard", "login", "supabase", "voice-agent", "beginner", "workflow"]
+}
