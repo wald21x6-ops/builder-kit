@@ -1,6 +1,6 @@
 # The section loop (one section at a time, hero first)
 
-Six steps, in order. Each one exists because skipping it caused a specific failure in the data.
+Seven steps, in order. Each one exists because skipping it caused a specific failure in the data.
 
 1. **Capture the reference at both sizes in one pass.**
    `node "<kit>/tools/shot.mjs" --url <ref> --size 1440x900,390x844 --full --out ref.png`, then read the PNGs.
@@ -19,5 +19,10 @@ Six steps, in order. Each one exists because skipping it caused a specific failu
 6. **Look at the screenshot like a visitor would.** Numbers pass while a design still looks broken: a clipped panel
    and a lopsided margin both passed measurements and were caught by eye.
 
-Then show the user that one section, at both sizes, with a link. Get a quick OK before moving to the next section.
-Approval per section means no full-site restart later. One site had four restarts without it.
+7. **Verdict, then stop.** Ask one yes/no question per section: "would this sit next to the reference without looking
+   cheaper?" If not, name the 1–3 biggest gaps and fix only those. Allow three rounds at most, then move on and log the gap
+   in LOG.md. Open-ended "improve this" loops find five new things forever.
+
+**Sign-off points:** the hero (on the design board) and the first inner-page template. One site had four full restarts
+without an early sign-off. Once the user has approved a real, working hero and one inner page, build the rest straight through:
+show progress with links, but don't stop for an OK on every section.

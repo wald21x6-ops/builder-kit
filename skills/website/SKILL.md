@@ -1,7 +1,7 @@
 ---
 name: website
 description: >-
-  Playbook for websites: business sites, landing pages, portfolios, agency sites, redesigns, clones of a reference site, and client revision rounds. Adds competitor UX teardowns, one measured reference per section, a hero-first section build loop, phone and laptop designed together, real working forms, and revision rules that change only what was asked. Use it with the build skill whenever the job is a website or web page, including "make it like this site", "redesign my site", "the client sent changes", "fix the mobile version", "make this section look like X".
+  Playbook for websites: business sites, landing pages, portfolios, agency sites, redesigns, clones of a reference site, and client revision rounds. Adds business, customer-voice and design research, one measured reference per section, a design board with the real hero built first, a hero-first section build loop, phone and laptop designed together, real working forms, a three-reviewer audit (stranger critic, claims and copy pass, code, accessibility and security), and revision rules that change only what was asked. Use it with the build skill whenever the job is a website or web page, including "make it like this site", "redesign my site", "the client sent changes", "fix the mobile version", "make this section look like X".
 ---
 
 # Website playbook
@@ -13,15 +13,23 @@ What makes a customer trust this business? Where do visitors come from (Google, 
 WhatsApp)? That decides phone-first and how much SEO matters. What real material exists (logo, photos, prices,
 text)? Who approves the look: the user, or a client? Write the answers into BRIEF.md.
 
+**Spec demo for a prospect** (a site built to win a client, not yet paid for): done means a private link that impresses on a
+phone. Booking, sign-up and forms should look and feel real but store nothing, and the confirm step says plainly that it's a demo.
+Set `X-Robots-Tag: noindex`, and use the prospect's logo and photos only privately.
+
 ## Research (extra)
-Do a **competitor UX teardown** and pick **one reference per section** (see `research/references/sources.md` → Website).
-The user approves the references. If profile.md says "Design references: I choose them", don't find or fetch any yourself: ask them for references and stop until you have them. Then measure them, don't just describe them: run `shot.mjs --eval` on the live
-reference to read real fonts, sizes, spacing and timings.
+Run the **three helpers in parallel** from `references/research.md`. The business deep-dive goes to BUSINESS.md, the voice of
+the customer (fears, complaints, praise as exact quotes) to VOICE.md, and the design teardown plus gallery inspiration to
+TEARDOWN.md, which ends with steal, beat and effects lists. Pick **one reference per section** from it. If profile.md says
+"Design references: I choose them", don't find or fetch any yourself: ask the user for references and stop until you have them.
+Measure references, don't just describe them: run `shot.mjs --eval` on the live site to read real fonts, sizes, spacing and timings.
+**UI and UX only:** never change the offer, prices or strategy. Copy may be sharpened in the business's own voice.
 
 ## Design before code
 1. **Concept first, components later.** From the research, propose **one recommended direction**, argued in a few lines,
    plus at most two alternatives described in a sentence each. Don't build three finished sites to choose from: two
-   sites built from a menu ended up with the same bones under different paint.
+   sites built from a menu ended up with the same bones under different paint. Converge using `references/design-board.md`,
+   including its anti-generic checks.
 2. **Write `DESIGN.md` before any page code.** It holds:
    - colours and type scale as named tokens, and spacing
    - the section list, each with its reference and measured values
@@ -29,8 +37,11 @@ reference to read real fonts, sizes, spacing and timings.
    - a **phone plan per section** (keep / re-express / drop)
    - the asset plan (real vs. placeholder)
 
-   Show it on the Task Card.
-3. **Phone and laptop are designed together**, never "mobile later". Most visitors arrive on phones. In the data,
+   Add the direction, its thesis and the hero copy (`references/design-board.md`).
+3. **Build the real hero first and show it on a design board** (`references/design-board.md`): the hero embedded at
+   390 and 1366 wide, with swatches, type specimens, a reference per section, and the Task Card underneath. That board is the
+   one thing the user approves.
+4. **Phone and laptop are designed together**, never "mobile later". Most visitors arrive on phones. In the data,
    mobile passes done afterwards silently dropped signature features, and the user had to ask for them back.
 
 ## Build: one section at a time, hero first
@@ -57,6 +68,10 @@ Run `page-check.js` at 390×844 and 1366×768 on the live URL, along with:
 - an independent critic who sees only the screenshots: "What does this company sell? What would you click?"
 
 A hero that Claude's own checks approved was later called "very confusing", and a stranger's three-second read would have caught it.
+
+Before calling it done, run the **audit** in `references/audit.md`: three independent reviewers in parallel. They are a stranger
+critic; a finish review with a claims audit and copy pass (every promise must trace to BUSINESS.md); and a code,
+accessibility, speed and security check.
 
 ## Revision rounds (client changes)
 Follow `references/revisions.md`. The core rule is **change only what's listed.** First echo every requested change
