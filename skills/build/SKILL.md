@@ -49,6 +49,7 @@ Fix what "it worked" means before anything is designed. Use `references/target.m
   Pasted lists hide the real goal, so ask "what outcome is this for?".
 - **Ask for something concrete to aim at:** a link, screenshot or screen recording of something they like. In the
   data, approval came fastest once the user supplied a real reference (an image, a video, a finished film).
+- **New project: set up its folder before any project file.** See "Folders first" below.
 - Create `.builder/` with `project-memory`, and write BRIEF.md:
   - the goal sentence in their own words (this becomes the acceptance test)
   - who it's for, and what they should do
@@ -56,6 +57,20 @@ Fix what "it worked" means before anything is designed. Use `references/target.m
   - **the first real use**
   - the final domain and accounts
   - budget caps and the deadline
+
+### Folders first
+Every new session starts with no memory, so the folder has to show it where things are.
+- Give the project its own folder. Make only the subfolders needed now, and follow the framework's layout if there is one.
+- Write `AGENTS.md`, under 60 lines: what this is, a table of task → exact file, how to run and check it, what not to touch,
+  and a pointer to `.builder/CURRENT.md`. `CLAUDE.md` holds one line, `@AGENTS.md`, so every AI tool reads the same page.
+- Add `.gitignore` before the first commit, covering `.env*` and `.builder/`.
+- **Using a generator** (create-next-app, Astro)? Run it first, then write these files. Keep any agent notes it made.
+- **A site served straight from the project folder** would publish these notes. On Vercel, list `AGENTS.md`, `CLAUDE.md`,
+  `.builder/` and `.env*` in `.vercelignore` (once that file exists, `.gitignore` may no longer be used for the upload). On
+  other hosts, use their ignore setting.
+- Fix `AGENTS.md` in the same step whenever files move or a new area appears. Every path in it must exist.
+- **Existing project with no start file?** Write one, and move nothing without asking: page paths can be public web addresses.
+- One-off scripts and single-file jobs skip all of this.
 
 ## Stage 2: Research
 Run `research`, aimed at the target. Don't plan from memory: what works now lives on Reddit, X, YouTube, GitHub
